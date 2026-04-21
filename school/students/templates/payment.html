@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.payment-card {
+    transition: all 0.3s ease;
+}
+.payment-card:hover {
+    transform: scale(1.01);
+}
+
+.pay-btn {
+    transition: 0.3s;
+}
+.pay-btn:hover {
+    transform: scale(1.05);
+}
+
+.active-pay {
+    border: 2px solid #0d6efd;
+    box-shadow: 0 0 10px rgba(13,110,253,0.5);
+}
+</style>
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4 text-center payment-card">
+
+        <h2 class="mb-3">💳 Payment Page</h2>
+
+        <h4>{{ student.name }}</h4>
+        <p class="text-muted">Standard: {{ student.standard }}</p>
+
+        <hr>
+
+        <h5 class="text-danger fw-bold" id="amount">
+            Remaining Amount: ₹{{ student.balance_fees }}
+        </h5>
+
+        <hr>
+
+        <h5>Select Payment Method</h5>
+
+        <div class="d-flex justify-content-center gap-3 mt-3">
+
+            <button class="btn btn-success pay-btn" onclick="selectPay(this)">
+                📱 UPI
+            </button>
+
+            <button class="btn btn-primary pay-btn" onclick="selectPay(this)">
+                🏦 Net Banking
+            </button>
+
+            <button class="btn btn-dark pay-btn" onclick="selectPay(this)">
+                💼 Bank Transfer
+            </button>
+
+        </div>
+
+        <!-- 💰 AMOUNT INPUT -->
+        <div class="mt-4">
+            <input type="number" id="payAmount"
+                   class="form-control w-50 mx-auto text-center"
+                   placeholder="Enter amount (Max ₹{{ student.balance_fees }})">
+        </div>
+
+        <!-- 🚀 PAY BUTTON -->
+        <div class="mt-4">
+            <button class="btn btn-warning btn-lg" onclick="payNow()">
+                🚀 Pay Now
+            </button>
+        </div>
+
+        <!-- STATUS -->
+        <div class="mt-3" id="status"></div>
+
+        <hr>
+
+        <a href="/students/" class="btn btn-secondary mt-3">
+            ⬅ Back
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+let selectedMethod = "";
+let amount = {{ student.balance_fees }};
+
+function selectPay(btn) {
+    let buttons = document.querySelectorAll(".pay-btn");
+    buttons.forEach(b => b.classList.remove("active-pay"));
+
+    btn.classList.add("active-pay");
+    selectedMethod = btn.innerText;
+}
+
+function payNow() {
+
+    let input = document.getElementById("payAmount").value;
+
+    if (selectedMethod === "") {
+        alert("Please select payment method!");
+        return;
+    }
+
+    if (input === "" || input <= 0) {
+        alert("Enter valid amount!");
+        return;
+    }
+
+    let pay = parseInt(input);
+
+    if (pay > amount) {
+        alert("Amount exceeds remaining balance!");
+        return;
+    }
+
+    let remaining = amount - pay;
+
+    let status = document.getElementById("status");
+
+    status.innerHTML = `
+        <div class="text-warning">⏳ Processing Payment...</div>
+    `;
+
+    setTimeout(() => {
+
+        status.innerHTML = `
+            <div class="alert alert-success">
+                ✅ Payment Successful!<br><br>
+                💸 Paid Amount: ₹${pay}<br>
+                📉 Remaining Balance: ₹${remaining}
+            </div>
+        `;
+
+        document.getElementById("amount").innerHTML = `
+            Remaining Amount: ₹${remaining}
+        `;
+
+        amount = remaining;
+
+        document.getElementById("payAmount").value = "";
+
+    }, 1500);
+}
+</script>
+
+{% endblock %}

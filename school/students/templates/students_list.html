@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Students List</title>
+
+    <!-- Bootstrap CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <h1 class="text-center mb-4">🎓 Students List</h1>
+
+    <div class="card shadow">
+        <div class="card-body">
+
+            <table class="table table-bordered table-hover text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Standard</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Total Fees</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in students %}
+
+                    <!-- MAIN ROW -->
+                    <tr>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.standard }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.contact }}</td>
+                        <td>{{ student.total_fees }}</td>
+                        <td>{{ student.paid_fees }}</td>
+
+                        <td>
+                            {% if student.balance_fees > 0 %}
+                                <span class="text-danger fw-bold">
+                                    ₹{{ student.balance_fees }}
+                                </span>
+                            {% else %}
+                                <span class="text-success fw-bold">
+                                    Paid
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <button class="btn btn-primary btn-sm"
+                                    onclick="toggleBox('{{ student.id }}')">
+                                View
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- MESSAGE BOX -->
+                    <tr id="box-{{ student.id }}" style="display:none;">
+                        <td colspan="8">
+
+                            <div class="card p-3 shadow-sm border-0 text-start">
+
+                                <h6 class="fw-bold mb-2 text-primary">
+                                    🏫 K C Sankaralinga Nadar Hr Sec School
+                                </h6>
+
+                                <!-- ✅ FULL PAID -->
+                                {% if student.balance_fees == 0 %}
+
+                                    <div class="alert alert-success">
+                                        ✅ Fees fully paid for <b>{{ student.name }}</b>.<br>
+                                        Receipt is available below.
+                                    </div>
+
+                                    <a href="/pdf/{{ student.id }}/" class="btn btn-dark btn-sm">
+                                        📄 Download Receipt
+                                    </a>
+
+                                <!-- ❌ ZERO PAID -->
+                                {% elif student.paid_fees == 0 %}
+
+                                    <div class="alert alert-danger">
+                                        ⚠️ Dear {{ student.name }}'s Parent,<br><br>
+                                        Your child has not paid any fees.<br>
+                                        Total Fee: ₹{{ student.total_fees }}<br><br>
+                                        Immediate payment is required.<br>
+                                        ❗ Hall ticket will NOT be issued.
+                                    </div>
+
+                                    <p>
+                                        Payment Link:
+                                        <a href="http://127.0.0.1:8000/pay" target="_blank">
+                                            Click Here
+                                        </a>
+                                    </p>
+
+                                    <div class="d-flex gap-2 mt-2">
+                                        <a href="https://wa.me/91{{ student.contact }}?text=Urgent: Your child {{ student.name }} has not paid fees. Pay immediately: http://127.0.0.1:8000/pay"
+                                           target="_blank"
+                                           class="btn btn-danger btn-sm">
+                                           📱 WhatsApp
+                                        </a>
+
+                                        <a href="mailto:{{ student.email }}?subject=URGENT Fee Payment&body=Your child {{ student.name }} has not paid fees. Pay immediately: http://127.0.0.1:8000/pay"
+                                           class="btn btn-dark btn-sm">
+                                           📧 Email
+                                        </a>
+                                    </div>
+
+                                <!-- ⚠️ PARTIAL PAID -->
+                                {% else %}
+
+                                    <div class="alert alert-warning">
+                                        💰 Dear {{ student.name }}'s Parent,<br><br>
+
+                                        This is to inform you that your child has a pending fee of 
+                                        <b>₹{{ student.balance_fees }}</b> out of ₹{{ student.total_fees }}.<br><br>
+
+                                        Kindly complete the payment before <b>March 2026</b>.<br><br>
+
+                                        Thank you for your cooperation.
+                                    </div>
+
+                                    <p>
+                                        Payment Link:
+                                        <a href="/pay/{{ student.id }}/" target="_blank">
+                                            Click Here
+                                        </a>
+                                    </p>
+
+                                    <div class="d-flex gap-2 mt-2">
+
+                                        <a href="https://wa.me/91{{ student.contact }}?text=Hi Parent, your child {{ student.name }} has ₹{{ student.balance_fees }} pending. Pay here: http://127.0.0.1:8000/pay"
+                                           target="_blank"
+                                           class="btn btn-success btn-sm">
+                                           📱 WhatsApp
+                                        </a>
+
+                                        <a href="mailto:{{ student.email }}?subject=Fee Reminder&body=Your child {{ student.name }} has ₹{{ student.balance_fees }} pending. Pay here: http://127.0.0.1:8000/pay"
+                                           class="btn btn-primary btn-sm">
+                                           📧 Email
+                                        </a>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+function toggleBox(id) {
+    let box = document.getElementById("box-" + id);
+
+    if (box.style.display === "none") {
+        box.style.display = "table-row";
+    } else {
+        box.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>

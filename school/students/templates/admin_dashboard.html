@@ -1,0 +1,23 @@
+<h1>Admin Dashboard</h1>
+
+<table border="1">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Contact</th>
+        <th>Total Fees</th>
+        <th>Paid</th>
+        <th>Balance</th>
+    </tr>
+
+    {% for student in students %}
+    <tr>
+        <td>{{ student.name }}</td>
+        <td>{{ student.email }}</td>
+        <td>{{ student.contact }}</td>
+        <td>{{ student.total_fees }}</td>
+        <td>{{ student.paid_fees }}</td>
+        <td>{{ student.balance_fees }}</td>
+    </tr>
+    {% endfor %}
+</table>

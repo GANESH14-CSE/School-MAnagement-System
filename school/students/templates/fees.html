@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4">💰 Fees Details (Standard Wise)</h2>
+
+<table class="table table-bordered shadow">
+    <tr>
+        <th>Standard</th>
+        <th>Fees</th>
+    </tr>
+
+    {% for row in data %}
+    <tr>
+        <td>{{ row.standard }}</td>
+        <td>{{ row.fees }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

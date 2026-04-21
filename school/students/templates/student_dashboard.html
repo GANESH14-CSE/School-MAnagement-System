@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card p-4 shadow">
+
+    <h2 class="text-center">{{ student.name }}</h2>
+
+    <p><b>Standard:</b> {{ student.standard }}</p>
+    <p><b>Email:</b> {{ student.email }}</p>
+    <p><b>Contact:</b> {{ student.contact }}</p>
+
+    <hr>
+
+    <p><b>Total Fees:</b> ₹{{ student.total_fees }}</p>
+    <p><b>Paid Fees:</b> ₹{{ student.paid_fees }}</p>
+    <p><b>Balance:</b> ₹{{ student.balance_fees }}</p>
+
+    <hr>
+
+    <h4>📢 Message</h4>
+
+    <!-- ✅ FULLY PAID -->
+    {% if student.balance_fees == 0 %}
+        <div class="alert alert-success">
+            ✅ Dear {{ student.name }}'s Parent,<br><br>
+            Your child has successfully completed the fee payment.<br>
+            🎉 No dues pending.<br><br>
+            📄 Please download the receipt below.
+        </div>
+
+        <a href="/pdf/{{ student.id }}/" class="btn btn-dark">
+            📄 Download Receipt
+        </a>
+
+    <!-- ❌ NO PAYMENT -->
+    {% elif student.paid_fees == 0 %}
+        <div class="alert alert-danger">
+            ⚠️ Dear {{ student.name }}'s Parent,<br><br>
+            Your child has not paid any fees.<br>
+            Total Fee: ₹{{ student.total_fees }}<br><br>
+            🚨 Immediate payment is required.<br>
+            ❗ Hall ticket will NOT be issued.
+        </div>
+
+    <!-- ⚠️ PARTIAL PAYMENT -->
+    {% else %}
+        <div class="alert alert-warning">
+            💰 Dear {{ student.name }}'s Parent,<br><br>
+            This is to inform you that your child has a pending fee of  
+            <b>₹{{ student.balance_fees }}</b> out of ₹{{ student.total_fees }}.<br><br>
+            Kindly complete the payment before <b>March 2026</b>.<br><br>
+            Thank you for your cooperation.
+        </div>
+    {% endif %}
+
+    <!-- 💳 PAYMENT LINK -->
+    {% if student.balance_fees > 0 %}
+    <p class="mt-3">
+        Payment Link:
+        <a href="/pay/{{ student.id }}/" class="fw-bold text-primary">
+            Click Here
+        </a>
+    </p>
+    {% endif %}
+
+    <!-- 📱 ACTION BUTTONS -->
+    {% if student.balance_fees > 0 %}
+    <div class="mt-3">
+
+        <a href="https://wa.me/91{{ student.contact }}?text=Dear Parent, your child {{ student.name }} has ₹{{ student.balance_fees }} pending fees. Please pay before March 2026. Link: http://127.0.0.1:8000/pay/{{ student.id }}/"
+           target="_blank"
+           class="btn btn-success">
+            📱 WhatsApp
+        </a>
+
+        <a href="mailto:{{ student.email }}?subject=Fee Reminder&body=Dear Parent,%0A%0AYour child {{ student.name }} has ₹{{ student.balance_fees }} pending fees.%0APlease pay before March 2026.%0ALink: http://127.0.0.1:8000/pay/{{ student.id }}/"
+           class="btn btn-primary">
+            📧 Email
+        </a>
+
+    </div>
+    {% endif %}
+
+    <a href="/students/" class="btn btn-secondary mt-4">
+        ⬅ Back
+    </a>
+
+</div>
+
+{% endblock %}
